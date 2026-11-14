@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   routes, labels, levels, programs, shortAudience, coreFocus,
-  officeImages, founders, values, services, marketTags, bundlePrice, fullPrice, inr,
+  officeImages, founders, values, services, marketTags, bundlePrice, fullPrice, inr, contact,
 } from './data'
 import { useReveal, useScrollState, usePointerFx } from './motion'
 import Enquiry from './Enquiry'
@@ -226,29 +226,33 @@ function Bundle({ cta }) {
 
 /* ---------- Courses ---------- */
 
-function Curriculum({ topics, initiallyOpen }) {
-  const [open, setOpen] = useState(initiallyOpen)
+function Curriculum({ topics }) {
+  const groups = []
+  topics.forEach(t => {
+    if (!t.startsWith('•')) return groups.push({ title: t.replace(/:$/, ''), items: [] })
+    if (!groups.length) groups.push({ title: 'What you will master', items: [] })
+    const text = t.replace(/^•s*/, '')
+    const cut = text.indexOf(': ')
+    groups[groups.length - 1].items.push(cut > 0 ? [text.slice(0, cut), text.slice(cut + 2)] : [text, ''])
+  })
+  const total = groups.reduce((n, g) => n + g.items.length, 0)
   return (
-    <div className={`acc glass${open ? ' open' : ''}`}>
-      <button className="acc-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Explore the full curriculum <span className="acc-icon" aria-hidden="true" />
-      </button>
-      <div className="acc-body">
-        <div className="acc-inner">
-          <div className="topics">
-            {topics.map((t, i) => {
-              if (!t.startsWith('•')) return <h3 key={i}>{t.replace(/:$/, '')}</h3>
-              const text = t.replace(/^•\s*/, '')
-              const cut = text.indexOf(': ')
-              return (
-                <p className="topic" key={i}>
-                  {cut > 0 ? <><strong>{text.slice(0, cut)}</strong><span>{text.slice(cut + 2)}</span></> : <strong>{text}</strong>}
-                </p>
-              )
-            })}
+    <div className="curriculum">
+      <p className="curriculum-label"><span>FULL CURRICULUM</span><span>{total} topics</span></p>
+      {groups.filter(g => g.items.length).map(g => (
+        <div className="module" key={g.title}>
+          <h3>{g.title}</h3>
+          <div className="topic-grid">
+            {g.items.map(([title, text], i) => (
+              <div className="topic-box glow" key={title}>
+                <span className="topic-num">{String(i + 1).padStart(2, '0')}</span>
+                <strong>{title}</strong>
+                {text && <span>{text}</span>}
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      ))}
     </div>
   )
 }
@@ -259,8 +263,8 @@ function Courses({ selected }) {
       <Intro label="OUR PROGRAMS" title={<>Your next chapter<br />in the <em>markets.</em></>} text="A comprehensive curriculum for chart readers, active traders, global market learners, and long-term investors." />
       <section className="wrap course-list">
         {programs.map(p => (
-          <article className="syllabus reveal" key={p.id} id={`course-${p.id}`}>
-            <div>
+          <article className={`syllabus reveal${selected === p.id ? ' selected' : ''}`} key={p.id} id={`course-${p.id}`}>
+            <div className="syllabus-info">
               <span className="pill">0{p.id} / {levels[p.id - 1]}</span>
               <h2>{p.title}</h2>
               <strong className="price">{inr(p.fee)}</strong>
@@ -271,7 +275,7 @@ function Courses({ selected }) {
               </div>
             </div>
             <div>
-              <Curriculum key={`${selected}-${p.id}`} topics={p.topics} initiallyOpen={selected === p.id} />
+              <Curriculum topics={p.topics} />
             </div>
           </article>
         ))}
@@ -347,6 +351,31 @@ function Founders() {
   )
 }
 
+const PhoneIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg>
+const MailIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5z" /></svg>
+
+function ContactSection() {
+  return (
+    <section className="section wrap" aria-labelledby="contact-title">
+      <SectionHeading id="contact-title" label="GET IN TOUCH" title={<>Talk to <em>Black Bar.</em></>} text="Questions about a program, batch timings or fees? Call or email us and our team will help you choose the right learning path." />
+      <div className="contact-grid">
+        <a className="contact-card glass glow reveal" href={`tel:+91${contact.phone}`}>
+          <span className="contact-icon"><PhoneIcon /></span>
+          <span className="eyebrow">CALL US</span>
+          <strong>{contact.phoneDisplay}</strong>
+          <span className="text-link">Call now <Arrow /></span>
+        </a>
+        <a className="contact-card glass glow reveal" style={delay(1)} href={`mailto:${contact.email}`}>
+          <span className="contact-icon"><MailIcon /></span>
+          <span className="eyebrow">EMAIL US</span>
+          <strong>{contact.email}</strong>
+          <span className="text-link">Send an email <Arrow /></span>
+        </a>
+      </div>
+    </section>
+  )
+}
+
 function About() {
   return (
     <>
@@ -379,6 +408,7 @@ function About() {
           ))}
         </div>
       </section>
+      <ContactSection />
     </>
   )
 }
@@ -451,6 +481,10 @@ function Footer() {
             <div><strong>BLACK BAR</strong><p>Research and Training Institute</p></div>
           </Link>
           <nav aria-label="Footer navigation">{routes.map((to, i) => <Link key={to} to={to}>{labels[i]}</Link>)}</nav>
+        </div>
+        <div className="footer-contact">
+          <a href={`tel:+91${contact.phone}`}><PhoneIcon />{contact.phoneDisplay}</a>
+          <a href={`mailto:${contact.email}`}><MailIcon />{contact.email}</a>
         </div>
         <p className="disclaimer">Our programs provide market education. Trading and investing involve risk, including loss of capital. Examples and chart illustrations are for learning purposes and do not promise returns.</p>
         <div className="footer-bottom">

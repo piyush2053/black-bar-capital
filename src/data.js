@@ -65,3 +65,9 @@ export const services = [
 ]
 
 export const marketTags = ['EQUITIES', 'TECHNICAL ANALYSIS', 'FUTURES & OPTIONS', 'GLOBAL MARKETS', 'FOREX', 'SMART MONEY CONCEPTS', 'VALUE INVESTING', 'RISK MANAGEMENT']
+
+export const contact = {
+  phone: '9644468886',
+  phoneDisplay: '+91 96444 68886',
+  email: '404blackbar@gmail.com',
+}
